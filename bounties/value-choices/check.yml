@@ -1,0 +1,5 @@
+name: Restrict an option to a set of choices
+module: src/optfern/parser.py
+base: 38b37d9
+steps:
+  - run: python check.py value-choices

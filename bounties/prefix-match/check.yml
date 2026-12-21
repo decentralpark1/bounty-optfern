@@ -1,0 +1,5 @@
+name: Accept unique prefixes of long option names
+module: src/optfern/parser.py
+base: 38b37d9
+steps:
+  - run: python check.py prefix-match

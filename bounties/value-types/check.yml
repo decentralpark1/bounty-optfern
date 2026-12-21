@@ -1,0 +1,5 @@
+name: Convert option values with `type`
+module: src/optfern/parser.py
+base: 38b37d9
+steps:
+  - run: python check.py value-types

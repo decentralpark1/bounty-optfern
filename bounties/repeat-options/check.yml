@@ -1,0 +1,5 @@
+name: Options that can be given more than once
+module: src/optfern/parser.py
+base: 38b37d9
+steps:
+  - run: python check.py repeat-options

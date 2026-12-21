@@ -1,0 +1,5 @@
+name: Suggest the closest option for a mistyped name
+module: src/optfern/parser.py
+base: 38b37d9
+steps:
+  - run: python check.py near-miss
