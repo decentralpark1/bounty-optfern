@@ -1,8 +1,47 @@
 """Read command-line options: flags, options that take a value, and the arguments left over."""
 
 
+def _edit_distance(a, b):
+    """Compute the Levenshtein edit distance between two strings."""
+    m, n = len(a), len(b)
+    prev = list(range(n + 1))
+    curr = [0] * (n + 1)
+    for i in range(1, m + 1):
+        curr[0] = i
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                curr[j] = prev[j - 1]
+            else:
+                curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])
+        prev, curr = curr, prev
+    return prev[n]
+
+
+def closest(name, names):
+    """Return the entry of *names* with the smallest edit distance to *name*.
+
+    An entry is close when its distance is at most 2 and also less than the
+    length of *name*.  When several entries share the smallest distance, the
+    one that comes first in *names* is returned.  Returns *None* when no entry
+    is close.
+    """
+    best = None
+    best_dist = None
+    for candidate in names:
+        d = _edit_distance(name, candidate)
+        if d <= 2 and d < len(name):
+            if best_dist is None or d < best_dist:
+                best = candidate
+                best_dist = d
+    return best
+
+
 class OptionError(Exception):
     """An option that cannot be defined, or a command line that cannot be read."""
+
+    def __init__(self, message, suggestion=None):
+        super().__init__(message)
+        self.suggestion = suggestion
 
 
 class Option:
@@ -61,6 +100,13 @@ class Parser:
         for option in self.options:
             if option.name == name:
                 return option
+        option_names = [option.name for option in self.options]
+        suggestion = closest(name, option_names)
+        if suggestion is not None:
+            raise OptionError(
+                "unknown option: --%s (did you mean --%s?)" % (name, suggestion),
+                "--" + suggestion,
+            )
         raise OptionError("unknown option: --%s" % name)
 
     def find_short(self, letter):
