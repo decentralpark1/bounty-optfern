@@ -41,10 +41,11 @@ class Option:
 class Parser:
     """A set of options, and the code that reads a command line against them."""
 
-    def __init__(self, prog, description=""):
+    def __init__(self, prog, description="", abbrev=True):
         self.prog = prog
         self.description = description
         self.options = []
+        self.abbrev = abbrev
 
     def add_option(self, name, short=None, **settings):
         """Define an option and return it. The settings are those of `Option`."""
@@ -58,10 +59,29 @@ class Parser:
         return option
 
     def find_long(self, name):
+        # First, check for exact match (full name always wins)
         for option in self.options:
             if option.name == name:
                 return option
-        raise OptionError("unknown option: --%s" % name)
+
+        # If abbrev is False, no prefix matching
+        if not self.abbrev:
+            raise OptionError("unknown option: --%s" % name)
+
+        # Empty prefix never matches
+        if not name:
+            raise OptionError("unknown option: --%s" % name)
+
+        # Find all options that start with this prefix
+        matches = [option for option in self.options if option.name.startswith(name)]
+
+        if len(matches) == 1:
+            return matches[0]
+        elif len(matches) > 1:
+            names = ", ".join("--" + option.name for option in matches)
+            raise OptionError("ambiguous option: --%s (could be %s)" % (name, names))
+        else:
+            raise OptionError("unknown option: --%s" % name)
 
     def find_short(self, letter):
         for option in self.options:
